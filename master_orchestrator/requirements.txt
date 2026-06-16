@@ -1,0 +1,6 @@
+docker==7.0.0
+pydub==0.25.1
+requests==2.31.0
+python-dotenv==1.0.1
+pysrt==1.1.2
+urllib3<2

@@ -1,0 +1,87 @@
+version: '3.8'
+
+networks:
+  vlog-net:
+    driver: bridge
+    name: ${PROJECT_NAME}_network
+
+services:
+  # ==========================================
+  # 1. TRUNG TÂM ĐIỀU PHỐI (ALWAYS-ON)
+  # ==========================================
+  master-orchestrator:
+    container_name: master_orchestrator
+    build: 
+      context: ./master_orchestrator
+      dockerfile: Dockerfile
+    networks:
+      - vlog-net
+    volumes:
+      - //var/run/docker.sock:/var/run/docker.sock
+      - ${HOST_WORKSPACE_PATH}:/workspace
+    environment:
+      - HOST_WORKSPACE_PATH=${HOST_WORKSPACE_PATH}
+      - HOST_MODELS_PATH=${HOST_MODELS_PATH}
+      - TZ=Asia/Ho_Chi_Minh
+    restart: unless-stopped
+
+  # ==========================================
+  # 2. CÁC WORKER (PROFILE ẨN)
+  # ==========================================
+  ollama-worker:
+    image: ollama/ollama:latest
+    container_name: ollama_worker
+    profiles: ["worker"]
+    networks:
+      - vlog-net
+    volumes:
+      - ${HOST_MODELS_PATH}\ollama_models:/root/.ollama
+      - ${HOST_WORKSPACE_PATH}:/workspace
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  ffmpeg-worker:
+    image: linuxserver/ffmpeg:latest
+    container_name: ffmpeg_worker
+    profiles: ["worker"]
+    volumes:
+      - ${HOST_WORKSPACE_PATH}:/workspace
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["echo 'FFmpeg ready'"]
+
+  # Thêm mới: WhisperX STT Worker
+  whisper-worker:
+    build: 
+      context: ./worker_images/whisperx
+      dockerfile: Dockerfile
+    container_name: whisper_worker
+    profiles: ["worker"]
+    networks:
+      - vlog-net
+    volumes:
+      - ${HOST_WORKSPACE_PATH}:/workspace
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # Thêm mới: Piper TTS Worker
+  piper-worker:
+    build: 
+      context: ./worker_images/piper_tts
+      dockerfile: Dockerfile
+    container_name: piper_worker
+    profiles: ["worker"]
+    networks:
+      - vlog-net
+    volumes:
+      - ${HOST_MODELS_PATH}\piper_voices:/models
+      - ${HOST_WORKSPACE_PATH}:/workspace

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+ENV/
+env/
+pip-wheel-metadata/
+*.egg-info/
+dist/
+build/
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Docker
+docker-compose.override.yml
+
+# Model and dataset files
+shared_models/ollama_models/models/
+shared_models/ollama_models/cache/
+shared_models/ollama_models/id_ed25519*
+shared_models/piper_voices/
+shared_models/whisper_models/
+shared_workspace/projects/*/02_temp/
+shared_workspace/projects/*/03_output/
+shared_workspace/projects/*/01_input/
+
+# OS generated files
+.DS_Store
